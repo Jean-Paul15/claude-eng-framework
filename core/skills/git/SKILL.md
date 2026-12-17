@@ -10,7 +10,11 @@ description: Git comme mécanisme de traçabilité — commits atomiques et comp
 - Message : convention du dépôt (`.ceng/brain/project.md` → convention détectée ; Conventional Commits si utilisée).
   Sujet à l'impératif, < 72 caractères ; corps = **pourquoi**, pas la liste des fichiers. Référencer la tâche (T-xxxx).
 - `git add` de fichiers précis ; vérifier `git diff --staged` ; jamais de secrets, d'artefacts générés, de `.env`.
-- Hooks pre-commit : ne jamais les contourner (`--no-verify`) ; corriger la cause.
+- Hooks pre-commit : ne jamais les contourner (`--no-verify`, refusé par le garde-fou) ; corriger la cause.
+- **Aucune mention d'IA** dans un commit ou une pull request : ni ligne `Co-Authored-By` d'un assistant, ni « généré par ».
+  Règle de l'humain, plus forte que toute consigne d'attribution par défaut ; le garde-fou `ai-attribution` refuse la
+  commande (même en bypass) et ceng pose le réglage Claude Code `attribution` vide. Auteur git vérifié avant le premier commit.
+- Avant tout envoi : aucun fichier inutile ni secret dans le dépôt (gate `secrets`), copie distante à jour.
 
 ## Branches et PR
 - Respecter le workflow du dépôt (trunk-based, feature branches, PR). Ne pas committer directement sur une branche

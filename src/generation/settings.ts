@@ -107,6 +107,9 @@ function ruleCoversAllowed(rule: string, allowed: readonly string[]): boolean {
   return allowed.some((a) => globToRegExp(m[1]!).test(normalizePath(a)) || normalizePath(a) === m[1]);
 }
 
+/** Réglage Claude Code `attribution` : chaînes vides = aucune ligne de co-auteur ni mention dans les commits et pull requests. */
+export const NO_ATTRIBUTION = { commit: '', pr: '' } as const;
+
 export function mergeSettings(existing: ClaudeSettings | undefined, opts: MergeOptions): ClaudeSettings {
   const base: ClaudeSettings = structuredClone(existing ?? {});
   const perms = frameworkPermissions(opts.autonomy);
@@ -141,6 +144,8 @@ export function mergeSettings(existing: ClaudeSettings | undefined, opts: MergeO
   if (allowed.length && !opts.bypass) hooks['PreToolUse'] = [...(hooks['PreToolUse'] ?? []), { matcher: 'Read', hooks: [hook('guard-read', { timeout: 10 })] }];
   if (opts.testsWatch) hooks['PostToolUse'] = [...(hooks['PostToolUse'] ?? []), { matcher: 'Edit|Write|MultiEdit', hooks: [hook('tests-watch', { async: true, asyncRewake: true, timeout: 300 })] }];
   base.hooks = hooks;
+  // Règle de l'humain : aucune mention d'IA dans les commits et pull requests (le garde-fou `ai-attribution` la vérifie aussi).
+  if (base['attribution'] === undefined) base['attribution'] = { ...NO_ATTRIBUTION };
   if (opts.parallelism === 'teams') base.env = { ...(base.env ?? {}), CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: base.env?.['CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS'] ?? '1' };
   return base;
 }
@@ -155,6 +160,7 @@ export function stripFramework(existing: ClaudeSettings): ClaudeSettings {
   }
   if (Object.keys(hooks).length) base.hooks = hooks;
   else delete base.hooks;
+  if (JSON.stringify(base['attribution']) === JSON.stringify(NO_ATTRIBUTION)) delete base['attribution'];
   const perms = frameworkPermissions('high');
   const supervised = frameworkPermissions('supervised');
   if (base.permissions) {

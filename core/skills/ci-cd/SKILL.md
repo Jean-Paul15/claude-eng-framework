@@ -8,6 +8,9 @@ description: Intégration et livraison continues — pipelines rapides et fiable
 ## Pipeline
 - Rapide d'abord : lint/types/unitaires en parallèle, puis intégration/e2e ; cache des dépendances ; échouer tôt.
 - Mêmes commandes qu'en local (celles de `.ceng/config.json`) : pas de logique cachée dans la CI.
+- **Reproduire la CI en local avant de pousser** (mêmes commandes, même version de l'environnement) ; ne jamais relancer un
+  workflow distant « pour voir » : comprendre l'échec d'abord.
+- Chaque build livré incrémente sa version ; numéro, configuration et canal sont vérifiés avant de publier.
 - Reproductible : lockfiles, versions d'outils épinglées, builds hermétiques autant que possible.
 
 ## Sécurité de la chaîne (OWASP A03, SLSA)

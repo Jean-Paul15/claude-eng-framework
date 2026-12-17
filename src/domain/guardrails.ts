@@ -45,7 +45,31 @@ const FORBIDDEN: Rule[] = [
   { id: 'dump-env', pattern: /^\s*(printenv|env|set|Get-ChildItem\s+env:|gci\s+env:|dir\s+env:)\s*$/i, reason: 'Exposition de toutes les variables d\'environnement (secrets probables).' },
   { id: 'chmod-777-root', pattern: /\bchmod\s+(-R\s+)?777\s+\/(\s|$)/, reason: 'Permissions universelles sur la racine.' },
   { id: 'disable-guardrails', pattern: /(\bdisableAllHooks\b|--dangerously-skip-permissions\b)/, reason: 'Désactivation des garde-fous.', scanQuoted: true },
+  ...hygieneRules(),
 ];
+
+/**
+ * Règles d'hygiène du dépôt, voulues par l'humain : l'agent les corrige seul (réécrire le message, corriger ce que le hook signale),
+ * elles ne demandent donc aucune validation et restent actives en bypass.
+ */
+function hygieneRules(): Rule[] {
+  return [
+    {
+      id: 'ai-attribution',
+      pattern: /\b(git\s+commit|gh\s+pr\s+(create|edit|comment)|gh\s+api\b)[\s\S]*(co-authored-by:[^\n]*(claude|anthropic)|generated (with|by) \[?claude|noreply@anthropic\.com)/i,
+      reason: "Mention d'IA ou ligne de co-auteur dans un commit ou une pull request : réécrire le message sans elle (règle de l'humain).",
+      scanQuoted: true,
+    },
+    {
+      id: 'no-verify',
+      pattern: /\bgit\s+(-\S+\s+)*(commit|push|merge|rebase|am|cherry-pick|revert)\b[^|;&\n]*\s--no-verify\b/,
+      reason: '`--no-verify` contourne les contrôles du dépôt : corriger ce que le hook signale, puis relancer sans.',
+    },
+  ];
+}
+
+/** Règles qui restent actives en bypass (l'agent les corrige seul, aucune validation humaine). */
+export const HYGIENE_RULES: ReadonlySet<string> = new Set(hygieneRules().map((r) => r.id));
 
 const APPROVAL: Rule[] = [
   { id: 'secrets-allow', pattern: /\b(cli\.js|ceng)\s+secrets\s+(allow|grant)\b/, reason: 'Autoriser l\'accès à un fichier de secrets : décision humaine.' },

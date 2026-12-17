@@ -5,6 +5,7 @@
 | Classe | Exemples | Mécanisme |
 |---|---|---|
 | **Interdit** | `rm -rf /` ou `~`, `curl … \| sh`, lecture ou copie de fichiers de secrets (`.env`, clés, credentials), `printenv`, désactivation des garde-fous, écriture dans `.git/` ou dans un fichier de secrets | hook `PreToolUse` → `deny` + règles natives `deny` |
+| **Hygiène du dépôt** | mention d'IA ou ligne de co-auteur dans un commit ou une pull request (`ai-attribution`), `--no-verify` sur une commande git (`no-verify`) | hook `PreToolUse` → `deny`, même en bypass (l'agent corrige seul, aucune validation) ; réglage Claude Code `attribution` vide |
 | **Approbation humaine** | push forcé, `reset --hard`, `clean -f`, `checkout -- .`, `branch -D`, réécriture d'historique, publication (npm/cargo/docker push), déploiement (vercel --prod, fly, firebase, gcloud, aws, serverless…), infra (terraform apply/destroy, kubectl, helm), opérations destructives en base (DROP, TRUNCATE, reset de migrations), actions sur la production, `sudo`, gestion de secrets, actions GitHub irréversibles ; modification de `.claude/settings*`, `.ceng/config.json`, LICENSE, CODEOWNERS, SECURITY.md ; CI et infra-as-code (sauf autonomie high) | hook `PreToolUse` → `ask` + règles natives `ask` |
 | **Suppression récupérable** | `rm`, `rm -r`, `Remove-Item -Recurse`, `del`, `git rm` sur des fichiers du projet (y compris ceux que Claude vient de créer et qui ne servent plus) | hook : **instantané git automatique juste avant** (fichiers non suivis compris), puis suppression **sans demander**. Elle reste annulable avec `ceng rollback <CP> --apply`. L'humain est sollicité seulement si rien ne peut être sauvegardé : hors du projet ou racine, fichiers ignorés par git (ex. `.env`), fichiers du framework (`.ceng/brain`, `.claude/`…), cibles avec joker ou variable, projet sans git |
 | **Autonome** | tout le reste : lecture, édition du code, tests, commits locaux, push sur une branche non protégée (hors autonomie supervisée), suppression de `node_modules`/`dist`/… | permissions normales |
@@ -61,7 +62,7 @@ Décision humaine (la garde de commandes soumet `bypass on|off` à l'approbation
 sans effet sur ce choix). Effets : les hooks autorisent toute commande, écriture, lecture et outil MCP (règles interdites
 comprises), le `.claude/settings.json` passe en `defaultMode: bypassPermissions` et perd les règles `deny`/`ask` du framework
 (celles de l'utilisateur restent). Conservé : journal `guard.verdict` (règle `bypass`), instantané avant suppression, reset ou
-réécriture d'historique, verrou de fichiers entre agents parallèles, masquage des secrets dans les journaux du framework.
+réécriture d'historique, verrou de fichiers entre agents parallèles, masquage des secrets dans les journaux du framework. Restent aussi refusées les deux règles d'hygiène du dépôt (`ai-attribution`, `no-verify`) : l'agent les corrige seul.
 À réserver aux projets où l'humain assume toutes les conséquences ; recommandé : machine ou conteneur isolé.
 
 ## Sécurité dans le cycle de développement
