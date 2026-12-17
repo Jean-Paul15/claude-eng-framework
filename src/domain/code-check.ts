@@ -44,6 +44,7 @@ const JS = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte)$/i;
 const TS = /\.(ts|tsx)$/i;
 const PY = /\.py$/i;
 const DART = /\.dart$/i;
+const UI = /\.(tsx|jsx|vue|svelte|dart|swift|kt)$/i;
 
 const RULES: PatternRule[] = [
   // Sécurité : bloquant (l'agent doit corriger avant de continuer).
@@ -65,6 +66,9 @@ const RULES: PatternRule[] = [
   { rule: 'sync-io', severity: 'warn', pattern: /\b(readFileSync|writeFileSync|execSync)\b/, message: 'I/O synchrone : bloque le serveur si c\'est un chemin de requête', ext: /\.(ts|js|mjs|cjs)$/i, notInTests: true },
   { rule: 'bare-except', severity: 'warn', pattern: /^\s*except\s*:/, message: 'except nu : capturer l\'exception attendue', ext: PY },
   { rule: 'context-after-await', severity: 'warn', pattern: /await[^\n]*;\s*\n[^\n]*\b(Navigator\.of|ScaffoldMessenger\.of|Theme\.of)\(context\)/, message: 'BuildContext utilisé après un await : vérifier `context.mounted`', ext: DART },
+  // Textes d'interface (corrections humaines répétées) : signalés, jamais bloquants.
+  { rule: 'ui-em-dash', severity: 'warn', pattern: /^(?!\s*(\/\/|\*|\/\*|#|<!--))[^\n]*["'`>][^"'`<\n]*\u2014/, message: 'tiret cadratin dans un texte affiché : deux phrases courtes, ou une virgule', ext: UI, notInTests: true },
+  { rule: 'ui-raw-error', severity: 'warn', pattern: /\{\s*(e|err|error)\??\.(message|toString\(\))\s*\}|Text\(\s*(e|err|error)\.toString\(\)|\b(toast|alert|snackbar|showSnackBar|setError|setErrorMessage)\w*(\.\w+)?\([^)\n]*\b(e|err|error)\??\.(message|toString\(\))/, message: "erreur technique affichée telle quelle : la cause en phrase simple et une action de reprise", ext: UI, notInTests: true },
   { rule: 'insecure-url', severity: 'warn', pattern: /["']http:\/\/(?!localhost|127\.0\.0\.1|10\.0\.2\.2|0\.0\.0\.0)[a-z0-9.-]+/i, message: 'URL en http:// : https', notInTests: true },
 ];
 
