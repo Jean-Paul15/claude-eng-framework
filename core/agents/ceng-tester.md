@@ -45,6 +45,7 @@ CENG_REPORT
 status: done | partial | blocked
 task: <ID>
 summary: <…>
+verified: <comment tu as constaté que ça marche (commande, parcours réel, capture relue), ou « non vérifié : raison »>
 tests_added: <fichiers / nombre de cas>
 results: <commande → résultat>
 bugs_found: <…>

@@ -139,7 +139,7 @@ Ce que Claude consulte et vérifie tout seul, et les commandes qui le portent (t
 | App iOS | `store check` | motifs de rejet Apple détectables avant la soumission |
 | Règles du projet | `rule add --pattern … --message …` | une erreur relevée ne se réécrit plus |
 | Conseiller | `advisor fable|opus|sonnet|off` | un modèle plus fort consulté aux décisions clés (`--advisor`, fonction expérimentale de Claude Code) |
-| Limites du compte | `config throttle`, `config auto-resume on`, `config tests-watch on` | routage économe jusqu'à la réinitialisation, reprise automatique, tests en arrière-plan |
+| Limites du compte | `config throttle [on [--hours N] \| off]`, `config auto-resume on`, `config tests-watch on` | routage économe (posé à l'interruption pour limite, à la demande, ou quand l'humain dit approcher sa limite), reprise automatique, tests en arrière-plan |
 
 L'état d'application des propositions d'amélioration est dans [docs/propositions/STATUT.md](propositions/STATUT.md).
 

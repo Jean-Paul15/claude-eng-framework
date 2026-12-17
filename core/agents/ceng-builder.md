@@ -53,6 +53,7 @@ task: <ID>
 summary: <1-2 lignes>
 files: <liste>
 tests: <commandes → résultat>
+verified: <comment tu as constaté que ça marche (commande, parcours réel, capture relue), ou « non vérifié : raison »>
 reuse: <existant ou référence réutilisé·e, ou « rien de proche (cherché : …) »>
 removed: <ancien code, doublons ou code mort supprimés, ou « rien »>
 decisions: <décisions notables ou "aucune">

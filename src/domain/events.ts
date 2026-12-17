@@ -4,12 +4,12 @@ export const EVENT_TYPES = [
   'session.start', 'session.end', 'session.interrupted', 'compaction',
   'route.decided', 'plan.computed',
   'task.created', 'task.started', 'task.status', 'task.done', 'task.failed', 'task.blocked',
-  'agent.spawn', 'agent.stop', 'agent.report-missing',
+  'agent.spawn', 'agent.stop', 'agent.report-missing', 'agent.report-unverified',
   'file.edited', 'guard.verdict',
   'gate.result', 'checkpoint', 'rollback',
   'escalation.opened', 'escalation.resolved',
   'decision.recorded', 'learning.recorded', 'adaptation.applied', 'conflict.detected', 'skill.used',
-  'team.chartered', 'graph.refresh', 'unattended.continue', 'unattended.run', 'intent.open', 'intent.done', 'code.check',
+  'team.chartered', 'throttle.on', 'graph.refresh', 'unattended.continue', 'unattended.run', 'intent.open', 'intent.done', 'code.check',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

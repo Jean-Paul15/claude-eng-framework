@@ -48,5 +48,6 @@ reuse: <existant réutilisé, ou « rien de proche (cherché : …) »>
 removed: <ancien code, doublons ou code mort supprimés, ou « rien »>
 shots: <dossier des captures du parcours>
 tests: <tests, a11y, validation visuelle → résultat>
+verified: <comment tu as constaté que ça marche (commande, parcours réel, capture relue), ou « non vérifié : raison »>
 report_file: .ceng/brain/reports/<ID>.md
 ```

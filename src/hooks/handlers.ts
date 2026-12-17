@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import { readVetted, unvettedDeps } from '../app/deps.js';
 import { logAnswers } from '../app/answers-log.js';
 import { readUsage } from '../app/usage.js';
-import { isUsageLimit, scheduleResume, setThrottle } from '../app/throttle.js';
+import { activeThrottle, economyRequested, isUsageLimit, ON_DEMAND_HOURS, scheduleResume, setThrottle } from '../app/throttle.js';
 import { isFrozen } from '../app/contracts.js';
 import { acceptByDefault, AUTO_ACCEPT_DAYS, AUTO_ACCEPT_SESSIONS } from '../app/decisions.js';
 import { ensureDashboard } from '../app/dashboard-launch.js';
@@ -15,7 +15,7 @@ import { tokenize } from '../domain/similarity.js';
 import { isManifest } from '../domain/deps.js';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { classifyCommand, classifyFileRead, classifyFileWrite, isSingleUseCommand, parseDeletion, splitCommand, type CommandContext } from '../domain/guardrails.js';
+import { classifyCommand, classifyFileRead, classifyFileWrite, HYGIENE_RULES, isSingleUseCommand, parseDeletion, splitCommand, type CommandContext } from '../domain/guardrails.js';
 import type { ShellKind } from '../domain/shell.js';
 import { Git } from '../infra/git.js';
 import { autoApproveDeletion } from '../app/deletion.js';
@@ -321,7 +321,7 @@ function guardCommandDecision(store: BrainStore, input: HookInput): HookOutput {
   if (!command) return OK;
   const shell = shellOf(String(input.tool_name ?? ''));
   const verdict = classifyCommand(command, commandContext(store, input, command, shell));
-  if (bypassOn(store) && verdict.class !== 'autonomous') return allowInBypass(store, input, command, verdict.rule, verdict.deletion?.targets);
+  if (bypassOn(store) && verdict.class !== 'autonomous' && !HYGIENE_RULES.has(verdict.rule ?? '')) return allowInBypass(store, input, command, verdict.rule, verdict.deletion?.targets);
   if (verdict.class === 'autonomous') return verdict.freed?.length ? allowInPrototype(store, input, verdict.freed, command) : OK;
   // Suppression de fichiers : pas de frein si elle peut être rendue récupérable (instantané pris juste avant).
   if (verdict.rule === 'delete' && verdict.deletion) {
@@ -599,7 +599,8 @@ export function subagentStop(store: BrainStore, input: HookInput): HookOutput {
       if (s.handbackReports) delete s.handbackReports[input.agent_id!];
     });
   }
-  if (!agentType.startsWith('ceng-') || hasReport || input.stop_hook_active) return OK;
+  if (!agentType.startsWith('ceng-') || input.stop_hook_active) return OK;
+  if (hasReport) return unverifiedDone(store, input, agentType, message, taskId);
   store.log({ type: 'agent.report-missing', ...ids(input), ...(taskId ? { taskId } : {}) });
   return {
     exitCode: 0,
@@ -609,6 +610,26 @@ export function subagentStop(store: BrainStore, input: HookInput): HookOutput {
         `[ceng] Avant de terminer : ${taskId ? `écris le rapport .ceng/brain/reports/${taskId}.md (si ton rôle permet l'écriture), puis ` : ''}` +
         `termine ta réponse par le bloc ${REPORT_MARKER} défini dans tes instructions (statut, fait, fichiers, tests, décisions, risques, suite). ` +
         'L\'orchestrateur ne lit que ce résumé : sans lui, ton travail est perdu pour les sessions suivantes.',
+    },
+  };
+}
+
+/** Agents qui livrent du code ou des tests : leur « done » doit dire comment il a été constaté. */
+const VERIFYING_AGENTS = new Set(['ceng-builder', 'ceng-engineer', 'ceng-frontend-executor', 'ceng-principal', 'ceng-tester']);
+
+/** Rapport « done » sans champ `verified:` : l'agent est relancé une fois pour dire comment il l'a constaté. */
+export function unverifiedDone(store: BrainStore, input: HookInput, agentType: string, message: string, taskId?: string): HookOutput {
+  if (!VERIFYING_AGENTS.has(agentType) || !message.includes(REPORT_MARKER)) return OK;
+  const report = message.slice(message.lastIndexOf(REPORT_MARKER));
+  if (!/^status:\s*done\b/m.test(report) || /^verified:\s*\S/m.test(report)) return OK;
+  store.log({ type: 'agent.report-unverified', ...ids(input), ...(taskId ? { taskId } : {}) });
+  return {
+    exitCode: 0,
+    json: {
+      decision: 'block',
+      reason:
+        `[ceng] Ton rapport dit « done » sans ligne \`verified:\`. Constate d'abord que ça marche (commande, parcours réel, capture relue), ` +
+        'puis ajoute `verified: <comment>` au bloc CENG_REPORT. Si tu ne peux pas le constater, écris `verified: non vérifié : <raison>` et `status: partial`.',
     },
   };
 }
@@ -750,8 +771,16 @@ export function graphRefresh(store: BrainStore, input: HookInput): HookOutput {
 /** UserPromptSubmit : l'humain est là (base de la détection d'absence) ; /ceng-orchestrate active le pilote automatique. */
 export function userPrompt(store: BrainStore, input: HookInput): HookOutput {
   if (markHumanActive(store, String(input['prompt'] ?? ''), input.session_id)) clearRefusals(store);
-  const notes = [inboxNote(store, input.session_id), recallNote(store, String(input['prompt'] ?? ''), input.session_id), contextRotNote(store, String(input['transcript_path'] ?? ''))].filter(Boolean);
+  const notes = [economyNote(store, String(input['prompt'] ?? '')), inboxNote(store, input.session_id), recallNote(store, String(input['prompt'] ?? ''), input.session_id), contextRotNote(store, String(input['transcript_path'] ?? ''))].filter(Boolean);
   return notes.length ? { exitCode: 0, json: { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: notes.join('\n') } } } : OK;
+}
+
+/** L'humain demande d'économiser (limite hebdomadaire proche, « trop d'agents ») : frein posé tout de suite, sans lui reposer la question. */
+function economyNote(store: BrainStore, prompt: string): string | undefined {
+  if (!economyRequested(prompt) || activeThrottle(store)) return undefined;
+  setThrottle(store, ON_DEMAND_HOURS);
+  store.log({ type: 'throttle.on', data: { source: 'human', hours: ON_DEMAND_HOURS } });
+  return `[ceng] Mode économe activé pour ${ON_DEMAND_HOURS} h à la demande de l'humain : un agent à la fois, priorité au sujet qu'il veut voir aboutir, aucune exploration large. Lever : \`${CLI_INVOCATION} config throttle off\`.`;
 }
 
 /** Compte les sessions où chaque décision à confirmer a été montrée ; au-delà de 7 jours et de 2 sessions sans objection : acceptée. */
@@ -829,7 +858,7 @@ function contextRotNote(store: BrainStore, transcript: string): string | undefin
     s.contextWarnLevel = level;
   });
   store.log({ type: 'session.start', data: { contextRot: true, kb, compactions } });
-  return `[ceng] Contexte chargé (transcription ~${kb} ko, ${compactions} compaction(s)) : un contexte long dégrade la précision. À la fin de l'étape en cours : \`${CLI_INVOCATION} checkpoint --done "…" --next "…"\` précis, puis une nouvelle session reprend depuis le Brain (\`${CLI_INVOCATION} run --resume\`). Les recherches volumineuses partent chez \`ceng-scout\`.`;
+  return `[ceng] Contexte chargé (transcription ~${kb} ko, ${compactions} compaction(s)) : un contexte long dégrade la précision. À la fin de l'étape en cours : \`${CLI_INVOCATION} checkpoint --done "…" --next "…"\` précis, puis une nouvelle session reprend depuis le Brain (\`${CLI_INVOCATION} run --resume\`). Les recherches volumineuses partent chez \`ceng-scout\`. Plusieurs chantiers ouverts : en confier un, délimité, à une session enfant (sous-agent en arrière-plan avec un brief complet), qui renvoie son résultat directement ici.`;
 }
 
 /**

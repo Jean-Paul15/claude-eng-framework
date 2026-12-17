@@ -1,6 +1,6 @@
 import { mergeSettings, type ClaudeSettings } from '../../generation/settings.js';
 import { readJson, writeJsonAtomic } from '../../infra/fs.js';
-import { activeThrottle, clearThrottle } from '../../app/throttle.js';
+import { activeThrottle, clearThrottle, ON_DEMAND_HOURS, setThrottle } from '../../app/throttle.js';
 import * as path from 'node:path';
 import { applyCommands, diffCommands, hasChanges, type CommandChange, type CommandRow } from '../../app/commands-config.js';
 import { BrainStore } from '../../brain/store.js';
@@ -58,11 +58,22 @@ export function configCommand(argv: string[]): void {
   out(p, rows.length ? render(root, rows) + hint : `Aucune commande détectée pour ${root}.`, { root, applied, commands: recommended, rows });
 }
 
-/** `config throttle [off]` : frein de limite d'usage (routage économe) ; `off` le lève à la main, par exemple après une réinitialisation d'usage. */
+/**
+ * `config throttle [on [--hours N] | off]` : frein de limite d'usage (routage économe). `on` le pose à la demande (limite hebdomadaire
+ * proche, sujet à faire aboutir) ; `off` le lève à la main, par exemple après une réinitialisation d'usage.
+ */
 function throttleCommand(argv: string[]): void {
-  const p = parse(argv, { dir: { type: 'string' } });
+  const p = parse(argv, { dir: { type: 'string' }, hours: { type: 'string' } });
   const store = new BrainStore(path.resolve(str(p, 'dir') ?? process.cwd()));
   store.requireInitialized();
+  if (p.positionals[0] === 'on') {
+    const hours = Number(str(p, 'hours') ?? ON_DEMAND_HOURS);
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 168) throw new UsageError('--hours : nombre d\'heures entre 0 et 168.');
+    setThrottle(store, hours);
+    const t = activeThrottle(store)!;
+    out(p, `Mode économe actif jusqu'à ${t.until} : un agent à la fois, Opus seulement pour décider. Lever : ceng config throttle off`, { throttle: t });
+    return;
+  }
   if (p.positionals[0] === 'off') {
     clearThrottle(store);
     out(p, 'Frein de limite levé.', { throttle: null });

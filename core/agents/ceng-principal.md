@@ -60,6 +60,7 @@ decision: <1-3 lignes>
 rationale: <pourquoi, alternatives écartées>
 files: <fichiers produits>
 tests: <commandes → résultat>
+verified: <comment tu as constaté que ça marche (commande, parcours réel, capture relue), ou « non vérifié : raison »>
 reuse: <existant réutilisé, ou « rien de proche (cherché : …) »>
 removed: <ancien code, doublons ou code mort supprimés, ou « rien »>
 adr: <chemin ou "aucun">

@@ -84,7 +84,7 @@ describe('cycle de vie complet', () => {
     assert.equal(JSON.parse(blocked.stdout).decision, 'block');
     const loopGuard = runtimeHook(dir, 'subagent-stop', { agent_id: 'agent-a', agent_type: 'ceng-builder', last_assistant_message: 'fini', stop_hook_active: true });
     assert.equal(loopGuard.stdout, '');
-    const ok = runtimeHook(dir, 'subagent-stop', { agent_id: 'agent-a', agent_type: 'ceng-builder', last_assistant_message: 'CENG_REPORT\nstatus: done' });
+    const ok = runtimeHook(dir, 'subagent-stop', { agent_id: 'agent-a', agent_type: 'ceng-builder', last_assistant_message: 'CENG_REPORT\nstatus: done\nverified: npm test vert' });
     assert.equal(ok.stdout, '');
   });
 
