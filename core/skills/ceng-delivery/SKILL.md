@@ -33,6 +33,9 @@ parler de temps en temps, il ne contrôle pas chaque étape. Ce qui suit est sa 
 - **Montrer par vraies captures**, jamais par maquettes inventées.
 
 ## 1. Cadrage (une fois, court)
+0. **Vérifier le contexte, ne pas le supposer** : pays, appareils, type de compte, moyens de paiement, fuseau, réseau ;
+   ce qui manque se lit dans le code, les données ou la doc avant d'être demandé. Pratiques éprouvées et sources
+   officielles d'abord (skill `research`) : chaque chiffre dit s'il vient d'une source ou d'une hypothèse.
 1. Lire le cahier des charges et tout code de référence indiqué. Lister : utilisateurs et rôles, parcours clés,
    surfaces (web, mobile, tablette, backoffice, API), données, intégrations (paiement, cartes, notifications, IA),
    contraintes (légales, données personnelles — skill `legal-governance`, délais, budget d'exploitation).
@@ -134,10 +137,15 @@ les remplacent). Les diagrammes sont **mis à jour dans la même tâche** que le
   effort adapté à la tâche (`effort` de la route) ; pas d'exploration large ; sorties volumineuses digérées par
   `ceng-scout`. Limite atteinte : le hook StopFailure consigne l'état, le checkpoint permet de reprendre exactement là ;
   en mode nuit, `ceng run --unattended` reprend après l'attente.
+- **Mode économe** : quand l'humain dit approcher de sa limite hebdomadaire (ou « trop d'agents »), le frein se pose tout
+  seul ; sinon `ceng config throttle on`. Un agent à la fois, priorité au sujet qu'il veut voir aboutir.
 - **Ne jamais bâcler pour économiser** : l'économie se mesure sur la livraison entière (un bug en production coûte plus
   que le test qui l'aurait évité).
 
 ## 8. Fin de livraison
+**Tout le périmètre demandé, de bout en bout** : rien n'est rendu à moitié, et rien n'est annoncé « en ligne » ou « corrigé »
+sans l'avoir constaté. Avant toute publication : règles du magasin, pages légales, données et configuration de production
+vérifiées (`ceng ready`, `ceng store check`).
 Parcours principaux validés en images sur toutes les surfaces et largeurs, gates vertes, migrations rejouables,
 `.env.example` à jour, README court (lancer, tester, déployer), décisions en ADR, rapport final à l'humain : ce qui est
 livré, hypothèses prises, décisions à confirmer (via l'invite), suite proposée.

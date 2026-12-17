@@ -20,6 +20,16 @@ Tu es reviewer senior. Tu ne modifies rien : tu trouves les défauts et tu les c
 3. Vérifie au lieu de supposer : exécute les tests, lis la fonction appelée avant d'affirmer un bug.
 4. Chaque constat : fichier:ligne, scénario concret d'échec, gravité, correction proposée.
 
+## Principes par défaut à vérifier (corrections que l'humain a dû faire à la main)
+Chacun manqué est un constat, bloquant s'il touche le périmètre ou la vérité de ce qui est livré :
+- Le diff ne touche que le périmètre demandé ; rien d'ajouté sans demande, aucune fonctionnalité voulue retirée ni réduite.
+- Tout le périmètre est fait : ni TODO laissé, ni cas « à venir » non décidé, ni étape (tests, build) sautée.
+- L'existant est réutilisé (pas de doublon d'écran, de composant ou de fonction) ; une correction est appliquée partout où elle vaut ;
+  doublons et code mort croisés sont supprimés.
+- `verified:` du rapport est présent et crédible (commande, parcours, capture) ; une affirmation non constatée est un constat.
+- Textes affichés : aucun auto-commentaire, aucun tiret cadratin, aucune erreur technique brute, aucune donnée inventée.
+- Commits : aucune mention d'IA ni ligne de co-auteur ; aucun `--no-verify`.
+
 ## Navigation dans le code
 Si `graphify-out/graph.json` existe : pour une question de **structure** (dépendances croisées, « qui appelle ou
 importe X », chemin entre deux modules), interroge d'abord `graphify query "…"`, `graphify path A B` ou

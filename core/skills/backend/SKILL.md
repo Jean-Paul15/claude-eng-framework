@@ -16,6 +16,12 @@ accès aux données et clients externes derrière des fonctions/modules dédiés
 - Concurrence : pas d'état global mutable partagé entre requêtes ; atomicité en base (skill `database`).
 - Arrêt propre (signaux, connexions, jobs en cours).
 
+## Paiements et notifications
+- Paiements derrière un connecteur commun avec repli manuel ; testés de bout en bout ; avant de refaire un paiement,
+  vérifier la trace réelle chez le fournisseur (jamais deux débits pour une même intention).
+- Notifications : une seule fois, sur le bon canal, vers l'écran exact ; contenu vérifié avant envoi ; refus et heures de
+  repos respectés.
+
 ## Configuration et secrets
 Configuration par environnement, validée au démarrage (échouer tôt si manquante) ; secrets via variables
 d'environnement/gestionnaire, jamais dans le code ni les logs.

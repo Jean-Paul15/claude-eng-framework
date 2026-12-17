@@ -11,6 +11,7 @@ import { DIAGRAM_LABEL, requiredDiagrams } from '../../domain/diagrams.js';
 import type { Task } from '../../domain/types.js';
 import { exists, listFiles } from '../../infra/fs.js';
 import { out, parse, requirePositional, str, UsageError } from '../args.js';
+import { WORKER_RULES } from '../../domain/principles.js';
 
 function storeFor(dir?: string): BrainStore {
   const store = new BrainStore(path.resolve(dir ?? process.cwd()));
@@ -90,8 +91,10 @@ export function briefCommand(argv: string[]): void {
     `Tests : ${route.testStrategy.flow}${route.testStrategy.types.length ? ` [${route.testStrategy.types.join(', ')}]` : ''}${route.testStrategy.testFirst ? ' — test d\'abord (TDD)' : ''}`,
     ...(task.domains.includes('frontend') || task.kind === 'ui' || task.kind === 'design' ? [`Validation visuelle : parcours capturé et relu image par image (skill visual-flow-testing), mobile + tablette + desktop. Captures à écrire dans .ceng/shots/${task.id}/.`] : []),
     ...section('Diagrammes obligatoires (Mermaid, créés ou mis à jour dans cette tâche — gate `diagrams`) :', requiredDiagrams(task).map((d) => `  - ${DIAGRAM_LABEL[d.kind]} — ${d.why}`)),
+    'Règles par défaut (corrections humaines passées, à respecter sans exception) :',
+    ...WORKER_RULES.map((r) => `  - ${r}`),
     'Règles de contexte : ne lis que les fichiers listés et ceux qu\'ils importent directement ; pas d\'exploration large. S\'il manque une information, arrête-toi et remonte-la (status: blocked) plutôt que de deviner ou de parcourir le dépôt.',
-    `Livrable : code + tests + .ceng/brain/reports/${task.id}.md + bloc CENG_REPORT (dont « reuse: » = ce qui a été réutilisé ou pourquoi rien ne l'était ; « removed: » = ancien code, doublons ou code mort supprimés).`,
+    `Livrable : code + tests + .ceng/brain/reports/${task.id}.md + bloc CENG_REPORT (dont « verified: » = comment c'est constaté ; « reuse: » = ce qui a été réutilisé ou pourquoi rien ne l'était ; « removed: » = ancien code, doublons ou code mort supprimés).`,
     `Agent : ${route.implementer.agent} · modèle ${route.implementer.model} · effort ${route.implementer.effort}`,
   ].join('\n');
   out(p, text, { task: task.id, files: scope, refs, similar, decisions, route: route.implementer });

@@ -27,6 +27,12 @@ changement laisse le code **plus simple et plus cohérent qu'avant** :
   ménage risqué sans filet. Un nettoyage plus large utile → une tâche dédiée avec ses tests de caractérisation.
 
 ## Avant d'écrire : l'existant et la production
+- **Ne toucher que ce qui est demandé**, mais tout ce qui est demandé : pas d'écran, de fichier ni de document en plus ;
+  aucune fonctionnalité voulue retirée ou réduite pour simplifier ou économiser (un report se marque « à venir », décidé).
+  Une correction vaut partout où elle s'applique : chercher les autres écrans, rôles et cas concernés.
+- **Nettoyer dans le même changement** : doublons, code mort et restes de travail croisés dans le périmètre sont supprimés,
+  pas seulement signalés.
+- **Cause réelle d'abord** : avant de corriger, écarter cache, environnement périmé et exécution concurrente ; corriger en amont.
 - **Réutiliser avant de créer.** Chercher ce qui existe déjà de proche (`ceng similar <termes>`, graphe de code,
   grep des noms métier en français ET en anglais) : une fonctionnalité commencée, un composant voisin, un service qui
   fait 80 % du besoin. L'étendre ou le factoriser ; ne jamais créer une seconde version de la même chose. Code de

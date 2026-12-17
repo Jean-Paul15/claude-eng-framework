@@ -9,6 +9,10 @@ Les tests unitaires disent que le code fait ce qu'il dit ; **les images disent s
 interface, le test qui fait foi est le parcours réel, capturé et relu écran par écran. Une tâche UI n'est pas terminée
 tant que son parcours n'a pas été vu.
 
+Les tests automatiques passaient alors que l'écran était cassé : ce test-ci, sur **données réelles** et sur l'appareil, est
+la preuve qu'une fonctionnalité marche. Chaque écran se vérifie en clair et en sombre, petit et grand format, face à la
+version validée ; l'orchestrateur relit lui-même les captures avant de valider.
+
 ## 1. Scénarios (écrits avant de coder l'écran — c'est le TDD de l'UX)
 Fichier par parcours (ex. `test/flows/<parcours>.md` ou dans le test e2e lui-même) :
 ```

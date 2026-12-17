@@ -16,9 +16,13 @@ Critères d'acceptation : <liste vérifiable>
 Stratégie de test : <route.testStrategy.flow> [types]
 Contraintes : <contrats figés, conventions, décisions ADR applicables>
 Décisions en vigueur : <chemin de VISION.md / DECISIONS.md du chantier, à lire AVANT de commencer> (si chantier)
-Livrable : code + tests + .ceng/brain/reports/T-0007.md + bloc CENG_REPORT
+Exigences de l'humain : <ses mots exacts sur ce sujet, recopiés ; rien de reformulé à sa place>
+Règles par défaut : <recopiées par ceng brief : périmètre complet, preuve, réutilisation, rédaction, commits, arrêt propre>
+Livrable : code + tests + .ceng/brain/reports/T-0007.md + bloc CENG_REPORT (verified: = comment c'est constaté)
 ```
-Paramètres de l'outil Agent : `subagent_type` = route.implementer.agent, `model` = route.implementer.model.
+Paramètres de l'outil Agent : `subagent_type` = route.implementer.agent, `model` = route.implementer.model, **toujours
+explicite** (un agent sans modèle hérite de celui de la session, souvent le plus cher). Un brief incomplet fait perdre les
+exigences de l'humain en route : périmètre disjoint, exigences recopiées, ressources existantes, état à reprendre, critère de fin.
 **Ne passe pas `name`** pour une délégation ordinaire quand les Agent Teams sont activées (un subagent nommé
 devient un teammate). N'envoie pas le contenu des skills : le worker les charge lui-même.
 
@@ -91,5 +95,6 @@ différents. D'où :
    chantier sont écrits dans VISION.md et validés par l'humain avant de lancer.
 
 ## Quand NE PAS déléguer
-Tâche triviale, contexte déjà chargé, correction d'une ligne : fais-le. Une délégation coûte un prompt
+Tâche triviale ou mécanique, contexte déjà chargé, correction d'une ligne : fais-le. Un agent par zone, jamais deux sur le
+même sujet. Mode économe actif (limite d'usage proche, demande de l'humain) : un seul agent à la fois. Une délégation coûte un prompt
 système + CLAUDE.md + brief + le résumé de retour.

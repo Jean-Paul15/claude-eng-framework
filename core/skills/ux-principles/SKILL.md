@@ -26,6 +26,24 @@ Mais pousser loin ne veut pas dire ajouter : la qualité vient de ce qu'on **ret
   qui reste faible après quelques essais part derrière un drapeau fermé. Chaque élément a une place réfléchie : il apparaît
   quand il le faut, disparaît ensuite, et l'écran n'est jamais plus encombré qu'avant.
 
+## 0 bis. Corrections qui reviennent (à vérifier sur chaque écran livré)
+- **Repères fixes** : menu, titre, onglets et filtres ne disparaissent jamais pendant un chargement ; seule la zone qui
+  charge change d'état. Les données déjà en mémoire s'affichent tout de suite, sans clignotement.
+- **Retour immédiat** : bouton désactivé pendant le traitement, indicateur sur toute action lente ; jamais d'appui
+  sans effet visible.
+- **Erreur** : jamais de code, d'identifiant ni de message technique à l'écran ; la cause en phrase simple et une action
+  de reprise (le contrôle du code signale `{error.message}` affiché tel quel).
+- **Saisie sacrée** : ce que la personne a tapé ou dicté reste là après une erreur, une pause ou une reprise.
+- **Seulement ce qui marche** : aucun bouton sans fonction ; une fonction prête est activée, pas laissée éteinte.
+- **Aucune friction inutile** : pas de lecture forcée, d'attente imposée ni d'annonce répétée ; jamais bloquer la personne
+  sur une règle qu'elle ne peut pas corriger.
+- **Notifications** : précises, elles ouvrent l'écran exact, une seule fois, sur le bon canal ; heures de repos et refus
+  respectés ; l'e-mail est réservé à la sécurité et à l'argent.
+- **Téléphone** : clavier qui ne masque rien, aucun écran noir, fonctions critiques qui tiennent en arrière-plan ; le
+  correctif téléphone ne casse pas l'ordinateur déjà validé.
+- **Chaque écran en clair et en sombre, petit et grand format**, comparé à la version validée.
+- **Lenteurs d'abord** : un écran lent ou bloqué passe avant toute nouvelle fonctionnalité ou animation.
+
 ## 1. Avant de dessiner : la question de l'écran
 Pour chaque écran, écris (dans ta tête ou en commentaire du composant racine) :
 1. **Qui arrive ici, avec quelle intention ?** (un seul profil principal)

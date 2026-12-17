@@ -27,6 +27,18 @@ introduit une technologie. Ces décisions → réfléchir à des alternatives et
 - **Données** : la base est souvent le meilleur garant des invariants (contraintes, transactions).
 - **Dépendances** : chaque nouvelle dépendance doit justifier sa valeur (maintenance, taille, licence, sécurité).
 
+- **Une source unique pour ce qui change sans code** : textes légaux, prix, quotas et règles métier vivent dans des données
+  ou une configuration modifiables sans redéploiement, lues au moment où elles servent.
+
+## Produits d'IA (assistant, agent, génération)
+- **Calculs, règles et contrôles dans le code, pas dans le prompt** : le modèle reçoit des résultats vérifiés (tarif lu à la
+  source, droit calculé, refus avec sa cause exacte), il ne les recalcule pas.
+- **Personnaliser par ce que la personne a dit et fait**, pas par des scripts figés ; ton chaleureux et direct.
+- **Ne pas plafonner un travail légitime** : ne borner que les boucles improductives, avec un plafond relevable.
+- **Évaluer avec des questions écrites par un tiers indépendant**, pas par l'auteur du prompt ; un test vérifie aussi
+  l'absence d'auto-commentaire dans les réponses.
+- Coût unitaire mesuré de chaque appel payant et plafond visible (`ceng cost`).
+
 ## Revue d'architecture (phase `architecture-review`)
 Vérifier : respect des invariants de `architecture.md`, sens des dépendances, contrats inchangés ou versionnés,
 pas de couplage caché (état global, import croisé), cohérence avec les ADR. Décider sur la base des rapports et des

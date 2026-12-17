@@ -2,6 +2,7 @@ import { APPROVAL_SUMMARY } from '../domain/guardrails.js';
 import type { EffectivePolicy, Stage } from '../domain/types.js';
 import type { ProjectProfile } from '../discovery/profile.js';
 import { CLI_INVOCATION } from '../brain/paths.js';
+import { DEFAULT_PRINCIPLES } from '../domain/principles.js';
 
 export const BEGIN = '<!-- ceng:begin (généré par claude-eng-framework — modifié par `ceng init/upgrade`) -->';
 export const END = '<!-- ceng:end -->';
@@ -30,9 +31,12 @@ export function renderBlock(profile: ProjectProfile, policy: EffectivePolicy, co
     '- Légal & gouvernance : licences des dépendances, données personnelles, décisions tracées (ADR) — skill `legal-governance`.',
     `- Nouvelle machine / clone : rien à installer pour la CLI (\`.ceng/runtime/\` versionné) ; \`${CLI_INVOCATION} doctor\` ; graphe de code absent → \`${CLI_INVOCATION} graph install\` (accord humain) puis \`graph build\` ; mise à jour : \`npx -y github:Jean-Paul15/claude-eng-framework upgrade\`.`,
     '',
+    '### Principes par défaut (tirés des corrections humaines ; détail : skill `ceng-orchestrate`, `principles.md`)',
+    ...DEFAULT_PRINCIPLES.map((p) => `- ${p}`),
+    '',
     ...(bypass
       ? [
-          "**BYPASS TOTAL** (décision de l'humain) — aucune validation ni refus : suppressions, push, déploiements, migrations, infrastructure, fichiers `.env` et garde-fous compris. Agis sans demander d'autorisation. Secrets : les utiliser sans afficher leurs valeurs ; les lire si la tâche l'exige, jamais les recopier (rapport, log, commit). Tout est journalisé ; instantané avant suppression ou reset (`rollback`).",
+          "**BYPASS TOTAL** (décision de l'humain) — aucune validation ni refus : suppressions, push, déploiements, migrations, infrastructure, fichiers `.env` et garde-fous compris. Agis sans demander d'autorisation (seules restent deux règles d'hygiène que tu corriges seul : aucune mention d'IA dans un commit ou une pull request, jamais `--no-verify`). Secrets : les utiliser sans afficher leurs valeurs ; les lire si la tâche l'exige, jamais les recopier (rapport, log, commit). Tout est journalisé ; instantané avant suppression ou reset (`rollback`).",
           `Retour aux garde-fous : \`${CLI_INVOCATION} bypass off\`.`,
           '',
         ]

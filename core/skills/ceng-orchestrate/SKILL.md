@@ -13,6 +13,8 @@ la qualité requise — sauf quand le risque impose plus.** Tu coordonnes ; les 
 CLI d'état (jamais d'édition manuelle de tasks.json/state.json) : `node .ceng/runtime/cli.js <cmd>`
 — abrégé `ceng` ci-dessous.
 
+**Principes par défaut** (`CLAUDE.md`, briefs ; détail : [principles.md](principles.md)) : ils priment sur tes habitudes.
+
 ## 0. Au démarrage de chaque session
 1. Lis le brief injecté par le hook (ou `ceng resume`). Lis `.ceng/brain/INDEX.md`. Rien d'autre tant que ce n'est pas nécessaire.
 2. Interruption signalée → reprends au dernier checkpoint ; vérifie `git status` ; ne recommence pas l'analyse.
@@ -49,6 +51,8 @@ checkpoint AUTOMATIQUE silencieux (sauvegarde du travail de la session principal
 n'y comptent pas) et reprend la `next` de ton dernier checkpoint volontaire. Au plus toutes les 2 h, et seulement si
 tu n'as pris aucun checkpoint volontaire depuis 2 h, il affiche un rappel non bloquant. Ne prends donc pas de
 checkpoint « pour faire plaisir au hook » : un checkpoint volontaire par étape terminée suffit.
+
+Avant `task done` : relis toi-même diff et captures, déroule le parcours (principes 2, 60).
 
 Validations humaines : une approbation vaut 30 min pour la MÊME action (même commande réduite à ce qu'elle exécute :
 `cd dossier &&`, `2>&1`, `| tail`, espaces et ordre des commandes n'y changent rien) — après une erreur, relance-la
@@ -121,7 +125,8 @@ chacune, l'option recommandée en premier marquée « (Recommandé) », une cour
 l'humain peut toujours répondre librement. Regroupe les questions plutôt que d'interrompre plusieurs fois. Seul
 l'orchestrateur pose des questions : les workers n'ont pas cet outil et remontent leur question dans leur CENG_REPORT
 (`status: blocked`). Ne demande que ce qui revient à l'humain (métier, priorités, risques, actions à approbation) —
-pas ce que le code, la doc ou une décision par défaut raisonnable permettent de trancher.
+pas ce que le code, la doc ou une décision par défaut raisonnable permettent de trancher. Une question ne bloque
+jamais le reste (principe 0).
 
 ## 6. Garde-fous non négociables
 Le **stade** du projet (`.ceng/config.json` → `stage`, affiché au démarrage de session ; `ceng config stage` pour le lire)
@@ -162,6 +167,7 @@ Il ne remplace ni la revue ni les tests : sa réponse est un avis, la décision 
 Ta conversation reste petite. Session trop chargée (compaction déjà faite, chantier sans lien avec le précédent) →
 checkpoint volontaire précis, puis nouvelle session qui reprend depuis le Brain ; plusieurs sessions en parallèle →
 skill `ceng-relay`. Limites d'usage : Opus décide, Sonnet produit, Haiku lit ; voir skill `ceng-delivery` § 7.
+Session enfant, mode économe, arrêt propre : principes 61, 19, 22.
 
 ## 7. Fin de phase / de session
 `ceng status` ; résume à l'humain ce qui est fait, ce qui reste, les décisions qui l'attendent.
