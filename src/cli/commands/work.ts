@@ -5,7 +5,7 @@ import { GATE_IDS, TASK_STATUSES, type ContextSize, type GateId, type GateStatus
 import { blockTask, completeTask, createTask, csv, failAttempt, parseKind, parseLevel, routeAndStore, setStatus, startTask } from '../../app/tasks.js';
 import { MIN_SHOTS, recordOutcomes, runGates, visualEvidence } from '../../app/gates.js';
 import { detectConflicts, writeTeamCharter } from '../../app/coordination.js';
-import { getFeature, linkTask } from '../../app/features.js';
+import { addFeature, getFeature, linkTask } from '../../app/features.js';
 import { recall } from '../../app/recall.js';
 import { BrainStore } from '../../brain/store.js';
 import { renderIndex } from '../../brain/brief.js';
@@ -70,6 +70,8 @@ export function taskCommand(argv: string[]): void {
         }
       }
       if (link) getFeature(store, link);
+      // Une fonctionnalité nouvelle entre au registre dès sa première tâche : sans cela il reste vide et rien ne se met à jour.
+      const feature = link ?? (['feature', 'ui'].includes(kind) ? addFeature(store, { name: title, summary: ((p.values['accept'] as string[] | undefined) ?? [])[0] ?? title }).id : undefined);
       const t = createTask(store, {
         title,
         kind,
@@ -87,13 +89,13 @@ export function taskCommand(argv: string[]): void {
         domains: csv(str(p, 'domains')),
         interfaces: csv(str(p, 'interfaces')),
         ...(str(p, 'group') ? { group: str(p, 'group')! } : {}),
-        ...(link ? { feature: link.toUpperCase() } : {}),
+        ...(feature ? { feature: feature.toUpperCase() } : {}),
         spec: csv(str(p, 'spec')).map((x) => x.toUpperCase()),
       });
-      if (link) linkTask(store, link, t.id);
+      if (feature) linkTask(store, feature, t.id);
       if (str(p, 'new')) store.log({ type: 'task.created', taskId: t.id, data: { newBecause: str(p, 'new') } });
       refreshIndex(store);
-      out(p, `${t.id} créée : ${t.title}`, t);
+      out(p, `${t.id} créée : ${t.title}${feature && !link ? ` (fonctionnalité ${feature} enregistrée)` : ''}`, t);
       return;
     }
     case 'list': {

@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import { readVetted, unvettedDeps } from '../app/deps.js';
 import { logAnswers } from '../app/answers-log.js';
 import { readUsage } from '../app/usage.js';
+import { clip, earlierRequests, recordRequest, refersBack, type HumanRequest } from '../app/fil.js';
 import { activeThrottle, economyRequested, isUsageLimit, ON_DEMAND_HOURS, scheduleResume, setThrottle } from '../app/throttle.js';
 import { isFrozen } from '../app/contracts.js';
 import { acceptByDefault, AUTO_ACCEPT_DAYS, AUTO_ACCEPT_SESSIONS } from '../app/decisions.js';
@@ -770,9 +771,32 @@ export function graphRefresh(store: BrainStore, input: HookInput): HookOutput {
 
 /** UserPromptSubmit : l'humain est là (base de la détection d'absence) ; /ceng-orchestrate active le pilote automatique. */
 export function userPrompt(store: BrainStore, input: HookInput): HookOutput {
-  if (markHumanActive(store, String(input['prompt'] ?? ''), input.session_id)) clearRefusals(store);
-  const notes = [economyNote(store, String(input['prompt'] ?? '')), inboxNote(store, input.session_id), recallNote(store, String(input['prompt'] ?? ''), input.session_id), contextRotNote(store, String(input['transcript_path'] ?? ''))].filter(Boolean);
+  const prompt = String(input['prompt'] ?? '');
+  const human = markHumanActive(store, prompt, input.session_id);
+  if (human) clearRefusals(store);
+  const thread = human ? threadNote(store, prompt, input.session_id) : undefined;
+  const notes = [thread, economyNote(store, String(input['prompt'] ?? '')), inboxNote(store, input.session_id), recallNote(store, String(input['prompt'] ?? ''), input.session_id), contextRotNote(store, String(input['transcript_path'] ?? ''))].filter(Boolean);
   return notes.length ? { exitCode: 0, json: { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: notes.join('\n') } } } : OK;
+}
+
+/**
+ * Fil de l'humain : son message est gardé dans ses mots (il survit à la compaction et aux nouvelles sessions). S'il renvoie à ce
+ * qu'il a déjà dit (« comme je l'ai dit », « n'oublie pas »), ses messages passés les plus proches sont rappelés tout de suite.
+ */
+function threadNote(store: BrainStore, prompt: string, sessionId?: string): string | undefined {
+  let recorded: HumanRequest | undefined;
+  try {
+    recorded = recordRequest(store, prompt, sessionId);
+  } catch {
+    return undefined; // le fil est un filet : jamais bloquant
+  }
+  const notes: string[] = [];
+  if (recorded?.standing) notes.push(`[ceng] Consigne durable enregistrée (${recorded.id}) : elle sera rappelée à chaque session et dans chaque brief. Retirer : \`${CLI_INVOCATION} fil unkeep ${recorded.id}\`.`);
+  if (refersBack(prompt)) {
+    const earlier = earlierRequests(store, prompt).filter((r) => r.id !== recorded?.id);
+    if (earlier.length) notes.push(`[ceng] L'humain renvoie à ce qu'il a déjà dit ; ses mots :\n${earlier.map((r) => `- ${r.id} (${r.at.slice(0, 10)}) « ${clip(r.text, 400)} »`).join('\n')}`);
+  }
+  return notes.length ? notes.join('\n') : undefined;
 }
 
 /** L'humain demande d'économiser (limite hebdomadaire proche, « trop d'agents ») : frein posé tout de suite, sans lui reposer la question. */

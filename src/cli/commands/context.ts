@@ -12,6 +12,7 @@ import type { Task } from '../../domain/types.js';
 import { exists, listFiles } from '../../infra/fs.js';
 import { out, parse, requirePositional, str, UsageError } from '../args.js';
 import { WORKER_RULES } from '../../domain/principles.js';
+import { clip, requestsOf, standingRequests } from '../../app/fil.js';
 
 function storeFor(dir?: string): BrainStore {
   const store = new BrainStore(path.resolve(dir ?? process.cwd()));
@@ -83,6 +84,8 @@ export function briefCommand(argv: string[]): void {
     ...section('Fichiers existants dans le périmètre (lire seulement ce qui est modifié) :', scope.map((f) => `  - ${f}`)),
     ...section('Références à reprendre et adapter (copier la logique éprouvée, ne pas réécrire de zéro) :', refs.map((r) => `  - ${r}`)),
     ...section('Existant proche à RÉUTILISER ou étendre (vérifier avant de créer quoi que ce soit) :', similar.map(candidateLine)),
+    ...section('Consignes durables de l\'humain (valent pour toi aussi, sans exception) :', standingRequests(store).map((r) => `  - ${r.id} « ${clip(r.text, 300)} »`)),
+    ...section(`Exigences de l'humain pour ${task.feature ?? 'cette fonctionnalité'} (ses mots, toutes à respecter : relis-les avant de modifier quoi que ce soit) :`, task.feature ? requestsOf(store, task.feature).map((r) => `  - ${r.id} « ${clip(r.text, 400)} »`) : []),
     ...section('Décisions en vigueur (lire celles qui concernent la tâche) :', decisions),
     ...section('Contrats gelés (lecture seule : tout changement passe par l\'orchestrateur, dis-le dans ton rapport) :', listContracts(store).map((x) => `  - ${x.file} (v${x.version})`)),
     ...section('Rapports des dépendances :', reports),

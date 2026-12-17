@@ -40,9 +40,9 @@ describe('principes par défaut : présents là où les agents les lisent', () =
     assert.match(brief.stdout, /verified:/);
   });
 
-  it('le détail des 62 principes est livré dans la skill de l\'orchestrateur', () => {
+  it('le détail des 63 principes est livré dans la skill de l\'orchestrateur', () => {
     const text = read('core/skills/ceng-orchestrate/principles.md');
-    for (let n = 0; n <= 61; n++) assert.match(text, new RegExp(`^\\*\\*${n}\\. `, 'm'), `principe ${n}`);
+    for (let n = 0; n <= 62; n++) assert.match(text, new RegExp(`^\\*\\*${n}\\. `, 'm'), `principe ${n}`);
     assert.doesNotMatch(text, /Preuve :/, 'les preuves restent dans docs/lessons');
     assert.match(read('core/skills/ceng-orchestrate/SKILL.md'), /principles\.md/);
   });

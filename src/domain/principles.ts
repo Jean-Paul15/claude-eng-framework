@@ -23,6 +23,7 @@ export const DEFAULT_PRINCIPLES: readonly string[] = [
   "Commits et pull requests : aucune mention d'IA ni ligne de co-auteur ; jamais `--no-verify` ; reproduire la CI en local avant de pousser.",
   "Aucune dépense ni suppression sans aperçu chiffré ; secrets utilisés sans jamais afficher leur valeur.",
   "Répondre d'abord à la question posée, en langage simple, puis proposer ; tenir un état écrit fiable de ce qui reste.",
+  "Garder le fil : chaque message de l'humain est gardé dans `ceng fil` ; relire ses demandes ouvertes et ses consignes durables à chaque reprise, clore chaque demande faite (`ceng fil done`), ne jamais lui faire répéter ce qu'il a déjà dit.",
 ];
 
 /** Brief de délégation : ce que chaque worker doit respecter, quelle que soit la tâche. */
@@ -34,5 +35,6 @@ export const WORKER_RULES: readonly string[] = [
   "Champ `verified:` du rapport : comment tu as constaté que ça marche (commande, parcours, capture), ou « non vérifié : raison ». Jamais « fait » sans preuve.",
   "Tout texte destiné à un lecteur : aucun auto-commentaire, phrases courtes, aucun tiret cadratin, aucune donnée inventée. Jamais d'erreur brute à l'écran.",
   "Commit : aucune mention d'IA ni ligne de co-auteur, jamais `--no-verify`.",
+  "Les consignes durables et les exigences de l'humain recopiées dans ce brief valent toutes ; si l'une manque ou en contredit une autre, remonte-le (status: blocked) au lieu de choisir.",
   "Sur demande d'arrêt : termine l'étape en cours ou reviens au dernier état cohérent, consigne où tu en es (status: partial), puis arrête-toi.",
 ];

@@ -13,7 +13,7 @@ la qualité requise — sauf quand le risque impose plus.** Tu coordonnes ; les 
 CLI d'état (jamais d'édition manuelle de tasks.json/state.json) : `node .ceng/runtime/cli.js <cmd>`
 — abrégé `ceng` ci-dessous.
 
-**Principes par défaut** (`CLAUDE.md`, briefs ; détail : [principles.md](principles.md)) : ils priment sur tes habitudes.
+**Principes par défaut** (`CLAUDE.md`, briefs ; détail : [principles.md](principles.md)) : ils priment. Fil de l'humain : `ceng fil`.
 
 ## 0. Au démarrage de chaque session
 1. Lis le brief injecté par le hook (ou `ceng resume`). Lis `.ceng/brain/INDEX.md`. Rien d'autre tant que ce n'est pas nécessaire.

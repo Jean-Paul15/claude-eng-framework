@@ -16,6 +16,7 @@ import { advisorCommand } from './cli/commands/advisor.js';
 import { dashboardCommand } from './cli/commands/dashboard.js';
 import { depCommand } from './cli/commands/dep.js';
 import { featureCommand } from './cli/commands/feature.js';
+import { filCommand } from './cli/commands/fil.js';
 import { storeCommand } from './cli/commands/store.js';
 import { costCommand, perfCommand } from './cli/commands/economy.js';
 import { verifyCommand } from './cli/commands/verify.js';
@@ -59,6 +60,7 @@ Commandes de gates
 Bypass total (décision humaine)
   bypass status|on|off       Aucune validation ni refus (bypassPermissions) ; journal et instantanés conservés
   feature add|list|show|reject|replace|import  Registre des fonctionnalités (décidées, en cours, livrées, écartées)
+  fil [list|show|done|drop|keep|unkeep]       Fil de l'humain : ses demandes ouvertes et ses consignes durables, dans ses mots
   ready                      Contrôle « prêt pour la production » (variables d'environnement, secrets, CI, santé, conformité…)
   compliance status|set|waive  Socle de conformité (politiques, consentements, conservation, audit, anomalies, incidents)
   data-map                   Carte des données personnelles générée depuis les migrations
@@ -132,6 +134,7 @@ export async function main(argv: string[]): Promise<void> {
     case 'advisor': return advisorCommand(rest);
     case 'dep': return depCommand(rest);
     case 'feature': return featureCommand(rest);
+    case 'fil': return filCommand(rest);
     case 'store': return storeCommand(rest);
     case 'perf': return perfCommand(rest);
     case 'cost': return costCommand(rest);

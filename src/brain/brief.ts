@@ -5,6 +5,7 @@ import { ADVISOR_GUIDANCE } from '../domain/advisor.js';
 import { activeThrottle } from '../app/throttle.js';
 import { listDecisions } from '../app/decisions.js';
 import { listFeatures } from '../app/features.js';
+import { filBrief } from '../app/fil.js';
 import { CLI_INVOCATION } from './paths.js';
 import type { BrainStore } from './store.js';
 
@@ -14,7 +15,7 @@ import type { BrainStore } from './store.js';
  *  - brief de reprise : injecté par le hook SessionStart, borné en taille.
  */
 
-const MAX_BRIEF_CHARS = 6000;
+const MAX_BRIEF_CHARS = 9000;
 
 function firstLines(text: string | undefined, n: number): string {
   if (!text) return '';
@@ -74,6 +75,7 @@ export function renderIndex(store: BrainStore): string {
     '- `project.md` profil technique détecté · `architecture.md` · `objective.md`',
     '- `decisions/` ADR · `reports/<tâche>.md` rapports d\'agents · `research/` notes de recherche',
     '- `assumptions.md` · `known-issues.md` · `escalations/` · `teams/` chartes d\'équipe',
+    ...(exists(`${p.brain}/FIL.md`) ? ["- `FIL.md` fil de l'humain : ses demandes ouvertes et ses consignes durables, dans ses mots (`ceng fil`)"] : []),
     ...(exists(`${p.brain}/FEATURES.md`) ? ['- `FEATURES.md` fonctionnalités décidées, livrées, écartées · `answers.md` réponses déjà données par l\'humain'] : []),
     ...(exists(`${p.brain}/spec.md`) ? ['- `spec.md` cahier des charges synthétisé (exigences EX-xxx)'] : []),
     ...(exists(`${p.brain}/chantiers`) ? ['- `chantiers/<nom>/` VISION.md et DECISIONS.md des grands chantiers'] : []),
@@ -91,6 +93,7 @@ export function resumeBrief(store: BrainStore, source: string): string {
   const parts: string[] = [];
   parts.push(`[ceng] Framework d'ingénierie actif (session ${source}). Mémoire projet : .ceng/brain/INDEX.md. Protocole : skill ceng-orchestrate.`);
   if (state.interruption) parts.push(`⚠ La session précédente a été interrompue (${state.interruption.type}${state.interruption.detail ? ` : ${state.interruption.detail}` : ''}) à ${state.interruption.at}. Reprendre depuis le dernier checkpoint, ne pas recommencer l'analyse.`);
+  parts.push(...filBrief(store));
   if (current) {
     parts.push(`Tâche en cours : ${current.id} — ${current.title} [${current.kind}, statut ${current.status}, tentatives ${current.attempts.length}].`);
     if (current.acceptance.length) parts.push(`Critères d'acceptation : ${current.acceptance.join(' ; ')}`);

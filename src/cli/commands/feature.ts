@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import { addFeature, FEATURE_STATUSES, featureLabel, getFeature, importFeatures, listFeatures, rejectFeature, replaceFeature, type FeatureStatus } from '../../app/features.js';
+import { clip, requestsOf } from '../../app/fil.js';
 import { BrainStore } from '../../brain/store.js';
 import { csv } from '../../app/tasks.js';
 import { out, parse, requirePositional, requireStr, str, UsageError } from '../args.js';
@@ -28,7 +29,8 @@ export function featureCommand(argv: string[]): void {
     }
     case 'show': {
       const f = getFeature(store, requirePositional(p, 0, 'fonctionnalité'));
-      out(p, [`${f.id} ${f.name} — ${featureLabel(f.status)}`, f.summary, f.reason ? `Raison : ${f.reason}` : '', `Tâches : ${f.tasks.join(', ') || '—'} · exigences : ${f.spec.join(', ') || '—'}`, `Fichiers : ${f.files.join(', ') || '—'}`].filter(Boolean).join('\n'), f);
+      const words = requestsOf(store, f.id).map((r) => `  - ${r.id} « ${clip(r.text, 300)} »`);
+      out(p, [`${f.id} ${f.name} — ${featureLabel(f.status)}`, f.summary, f.reason ? `Raison : ${f.reason}` : '', `Tâches : ${f.tasks.join(', ') || '—'} · exigences : ${f.spec.join(', ') || '—'}`, `Fichiers : ${f.files.join(', ') || '—'}`, ...(words.length ? ["Demandes de l'humain (ses mots) :", ...words] : [])].filter(Boolean).join('\n'), f);
       return;
     }
     case 'reject': {
